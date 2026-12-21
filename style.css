@@ -91,6 +91,8 @@ box-shadow: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(37, 99, 235, .35);
 .role-top h4 { font-size: 16px; font-weight: 600; }
 .role .chip { padding: 2px 10px; font-size: 12px; }
 .role .muted { font-size: 14px; }
+.card-body p.muted a { transition: color .2s; }
+.card-body p.muted a:hover { color: var(--accent); }
 @media (max-width: 680px) {
 .roles { margin-left: -62px; }
 .role { padding-left: 62px; }
