@@ -42,7 +42,7 @@ var I18N = {
     "exp.2.role": "Secretary", "exp.2.date": "Nov 2026 — Present",
     "exp.2.org": "Blockchain Association (UMBA)", "exp.2.loc": "Melbourne, Australia",
     "exp.3.role": "Member", "exp.3.date": "Sep 2026 — Nov 2026",
-    "exp.3.org": "Blockchain Association (UMBA)", "exp.3.loc": "Melbourne, Australia",
+    "exp.cur": "Present", "exp.3.loc": "Melbourne, Australia",
     "awd.title": "Awards",
     "awd.1.name": "Sino Canada High School — Outstanding Graduate",
     "awd.1.by": "Awarded to the top 30 students",
@@ -105,7 +105,7 @@ var I18N = {
     "exp.2.role": "秘书", "exp.2.date": "2026.11 — 至今",
     "exp.2.org": "区块链协会（UMBA）", "exp.2.loc": "澳大利亚 · 墨尔本",
     "exp.3.role": "成员", "exp.3.date": "2026.09 — 2026.11",
-    "exp.3.org": "区块链协会（UMBA）", "exp.3.loc": "澳大利亚 · 墨尔本",
+    "exp.cur": "至今", "exp.3.loc": "澳大利亚 · 墨尔本",
     "awd.title": "奖项",
     "awd.1.name": "Sino Canada 高中 · 优秀毕业生",
     "awd.1.by": "该奖项授予全校前 30 名学生",
@@ -134,12 +134,36 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // Language toggle
 (function () {
   var root = document.documentElement;
+  // Inclusive month count (like LinkedIn); no end date means up to the current month
+  function monthsBetween(s, e) {
+    var a = s.split('-'), n = new Date();
+    var ey = e ? +e.split('-')[0] : n.getFullYear();
+    var em = e ? +e.split('-')[1] : n.getMonth() + 1;
+    return (ey - +a[0]) * 12 + (em - +a[1]) + 1;
+  }
+  function fmtMonths(n, l) {
+    var y = Math.floor(n / 12), m = n % 12, o = [];
+    if (l === 'zh') {
+      if (y) o.push(y + ' 年');
+      if (m || !y) o.push(m + ' 个月');
+      return o.join(' ');
+    }
+    if (y) o.push(y + (y > 1 ? ' yrs' : ' yr'));
+    if (m || !y) o.push(m + (m > 1 ? ' mos' : ' mo'));
+    return o.join(' ');
+  }
+  function fmtDur(l) {
+    document.querySelectorAll('[data-dur-start]').forEach(function (el) {
+      el.textContent = fmtMonths(monthsBetween(el.getAttribute('data-dur-start'), el.getAttribute('data-dur-end')), l);
+    });
+  }
   function setLang(l) {
     var d = I18N[l] || I18N.en;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var k = el.getAttribute('data-i18n');
       if (d[k] != null) el.textContent = d[k];
     });
+    fmtDur(l);
     root.dataset.lang = l;
     root.lang = l === 'zh' ? 'zh-CN' : 'en';
     try { localStorage.setItem('lang', l); } catch (e) {}
